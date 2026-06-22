@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión · OptimizaT</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-body">
+
+<div class="auth-container">
+
+    <div class="auth-brand">
+        <span class="brand-icon-lg">⚡</span>
+        <h1 class="auth-brand-title">OptimizaT</h1>
+        <p class="auth-brand-sub">Tu Dashboard de Optimización Personal</p>
+    </div>
+
+    <div class="card auth-card">
+        <h2 class="auth-title">Iniciar Sesión</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash--{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('login') }}" method="POST">
+
+            <div class="form-group">
+                <label class="form-label">Usuario</label>
+                <input type="text" name="username" class="form-input" placeholder="Tu nombre de usuario" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Contraseña</label>
+                <input type="password" name="password" class="form-input" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full btn-lg">
+                Entrar →
+            </button>
+
+        </form>
+
+        <p class="auth-link-text">
+            ¿No tienes cuenta? <a href="{{ url_for('register') }}" class="auth-link">Regístrate aquí</a>
+        </p>
+    </div>
+
+</div>
+
+</body>
+</html>

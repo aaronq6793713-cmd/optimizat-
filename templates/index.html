@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Optimización Personal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="header">
+    <div class="header-inner">
+        <div class="header-brand">
+            <span class="brand-icon">⚡</span>
+            <span class="brand-name">OptimizaT</span>
+        </div>
+        <div class="header-user">
+            <span class="username-badge">👤 {{ username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">Salir</a>
+        </div>
+    </div>
+</header>
+
+<!-- ===== FLASH MESSAGES ===== -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-container">
+        {% for category, message in messages %}
+            <div class="flash flash--{{ category }}">{{ message }}</div>
+        {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<!-- ===== MAIN ===== -->
+<main class="main">
+
+    <!-- Greeting + Date -->
+    <section class="greeting-section">
+        <h1 class="greeting-title">¡Hola, {{ username }}! 👋</h1>
+        <p class="greeting-sub">Hoy es <strong>{{ nombre_dia }}</strong> · <span class="date-pill">{{ fecha }}</span></p>
+    </section>
+
+    <!-- ===== RUTINA DEL DÍA ===== -->
+    <section class="card card--featured">
+        <div class="card-header">
+            <div>
+                <p class="card-label">RUTINA DE HOY</p>
+                <h2 class="card-title">{{ rutina.emoji }} {{ rutina.nombre }}</h2>
+            </div>
+            <span class="badge badge--{{ rutina.tipo }}">
+                {% if rutina.tipo == 'gym' %}GYM{% elif rutina.tipo == 'rest' %}DESCANSO{% else %}POSTURA{% endif %}
+            </span>
+        </div>
+        <ul class="exercise-list">
+            {% for ejercicio in rutina.ejercicios %}
+            <li class="exercise-item">
+                <span class="exercise-dot"></span>
+                {{ ejercicio }}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <!-- ===== HÁBITOS DIARIOS ===== -->
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <p class="card-label">CHECKLIST DIARIO</p>
+                <h2 class="card-title">Hábitos de Hoy</h2>
+            </div>
+            <div class="progress-ring-wrapper">
+                <svg class="progress-ring" viewBox="0 0 44 44">
+                    <circle class="progress-ring__bg" cx="22" cy="22" r="18"/>
+                    <circle class="progress-ring__fill" cx="22" cy="22" r="18"
+                        stroke-dasharray="{{ (porcentaje / 100 * 113.1) | round(1) }} 113.1"/>
+                </svg>
+                <span class="progress-ring__text">{{ porcentaje }}%</span>
+            </div>
+        </div>
+
+        <div class="progress-bar-wrapper">
+            <div class="progress-bar">
+                <div class="progress-bar__fill" style="width: {{ porcentaje }}%"></div>
+            </div>
+            <span class="progress-label">{{ completados }}/{{ total_habitos }} completados</span>
+        </div>
+
+        <ul class="habit-list" id="habit-list">
+            {% for habito in habitos %}
+            <li class="habit-item {% if habitos_estado[habito] %}habit-item--done{% endif %}"
+                id="habit-{{ loop.index }}"
+                data-habito="{{ habito }}">
+                <label class="habit-label">
+                    <input
+                        type="checkbox"
+                        class="habit-checkbox"
+                        {% if habitos_estado[habito] %}checked{% endif %}
+                        onchange="toggleHabito(this, '{{ habito }}')"
+                    >
+                    <span class="habit-check-icon"></span>
+                    <span class="habit-name">{{ habito }}</span>
+                </label>
+                <span class="habit-status">
+                    {% if habitos_estado[habito] %}✅{% else %}⬜{% endif %}
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+
+        <!-- Botón Reset -->
+        <div class="reset-wrapper">
+            <form action="{{ url_for('reset_habitos') }}" method="POST"
+                  onsubmit="return confirm('¿Estás seguro de que quieres borrar el progreso de hoy?')">
+                <button type="submit" class="btn btn-danger btn-full">
+                    🔄 Reiniciar día
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- ===== SEMANA COMPLETA (mini cards) ===== -->
+    <section class="card">
+        <p class="card-label">PLAN SEMANAL</p>
+        <h2 class="card-title" style="margin-bottom: 1rem;">Vista General</h2>
+        <div class="week-grid">
+            <div class="week-day {% if nombre_dia == 'Lunes' %}week-day--active{% endif %}">
+                <span class="week-day__label">LUN</span>
+                <span class="week-day__name">Pierna A</span>
+                <span class="week-day__icon">🦵</span>
+            </div>
+            <div class="week-day {% if nombre_dia == 'Martes' %}week-day--active{% endif %}">
+                <span class="week-day__label">MAR</span>
+                <span class="week-day__name">Torso 1</span>
+                <span class="week-day__icon">💪</span>
+            </div>
+            <div class="week-day {% if nombre_dia == 'Miércoles' %}week-day--active{% endif %}">
+                <span class="week-day__label">MIÉ</span>
+                <span class="week-day__name">Descanso</span>
+                <span class="week-day__icon">🧘</span>
+            </div>
+            <div class="week-day {% if nombre_dia == 'Jueves' %}week-day--active{% endif %}">
+                <span class="week-day__label">JUE</span>
+                <span class="week-day__name">Pierna B</span>
+                <span class="week-day__icon">🍑</span>
+            </div>
+            <div class="week-day {% if nombre_dia == 'Viernes' %}week-day--active{% endif %}">
+                <span class="week-day__label">VIE</span>
+                <span class="week-day__name">Torso 2</span>
+                <span class="week-day__icon">🏋️</span>
+            </div>
+            <div class="week-day {% if nombre_dia == 'Sábado' %}week-day--active{% endif %}">
+                <span class="week-day__label">SÁB</span>
+                <span class="week-day__name">Ocio</span>
+                <span class="week-day__icon">🎮</span>
+            </div>
+            <div class="week-day {% if nombre_dia == 'Domingo' %}week-day--active{% endif %}">
+                <span class="week-day__label">DOM</span>
+                <span class="week-day__name">Postura</span>
+                <span class="week-day__icon">🧍</span>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<script>
+async function toggleHabito(checkbox, habito) {
+    const item = document.querySelector(`[data-habito="${habito}"]`);
+    const statusSpan = item.querySelector('.habit-status');
+    const completado = checkbox.checked;
+
+    // Optimistic UI
+    if (completado) {
+        item.classList.add('habit-item--done');
+        statusSpan.textContent = '✅';
+    } else {
+        item.classList.remove('habit-item--done');
+        statusSpan.textContent = '⬜';
+    }
+
+    try {
+        const res = await fetch('/habito/toggle', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ habito, completado })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+            updateProgress();
+        }
+    } catch (e) {
+        // Revert on error
+        checkbox.checked = !completado;
+        if (!completado) {
+            item.classList.add('habit-item--done');
+            statusSpan.textContent = '✅';
+        } else {
+            item.classList.remove('habit-item--done');
+            statusSpan.textContent = '⬜';
+        }
+    }
+}
+
+function updateProgress() {
+    const checkboxes = document.querySelectorAll('.habit-checkbox');
+    const total = checkboxes.length;
+    const done = [...checkboxes].filter(cb => cb.checked).length;
+    const pct = Math.round((done / total) * 100);
+
+    // Update bar
+    document.querySelector('.progress-bar__fill').style.width = pct + '%';
+    document.querySelector('.progress-label').textContent = `${done}/${total} completados`;
+
+    // Update ring
+    const fill = document.querySelector('.progress-ring__fill');
+    const circumference = 113.1;
+    fill.setAttribute('stroke-dasharray', `${(pct / 100 * circumference).toFixed(1)} ${circumference}`);
+    document.querySelector('.progress-ring__text').textContent = pct + '%';
+}
+</script>
+
+</body>
+</html>
